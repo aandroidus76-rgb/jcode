@@ -1001,7 +1001,8 @@ fn notification_lines(app: &dyn TuiState, width: u16) -> Vec<Line<'static>> {
         lines.push(caption_line(row, width));
     }
     if !spans.is_empty() {
-        lines.push(Line::from(spans));
+        // Notifications must never occupy a second row on narrow terminals.
+        lines.push(fit_notification_line(Line::from(spans), width));
     }
     lines
         .into_iter()
@@ -1013,6 +1014,10 @@ fn notification_lines(app: &dyn TuiState, width: u16) -> Vec<Line<'static>> {
             }
         })
         .collect()
+}
+
+fn fit_notification_line(line: Line<'static>, width: u16) -> Line<'static> {
+    jcode_tui_render::truncate_line_with_ellipsis_to_width(&line, usize::from(width))
 }
 
 pub(super) fn notification_height(app: &dyn TuiState, width: u16) -> u16 {
